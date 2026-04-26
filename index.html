@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ConstructCo – Project Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --indigo: #6366f1; --indigo-light: #e0e7ff; --indigo-dark: #3730a3;
+    --orange: #f97316; --orange-light: #ffedd5; --orange-dark: #9a3412;
+    --green: #10b981; --green-light: #d1fae5; --green-dark: #065f46;
+    --amber: #f59e0b; --amber-light: #fef3c7; --amber-dark: #92400e;
+    --bg: #f0f2f7;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --header-from: #1e1b4b;
+    --header-to: #1e3a5f;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(120deg, var(--header-from) 0%, #312e81 50%, var(--header-to) 100%);
+    padding: 24px 36px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(99,102,241,0.18);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 200px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(16,185,129,0.12);
+  }
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header-left h1 span { color: #818cf8; }
+  .header-left p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 4px;
+  }
+  .header-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    z-index: 1;
+  }
+  .badge {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #a5b4fc;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ── LAYOUT ── */
+  .main { padding: 24px 36px 36px; }
+
+  /* ── STAT CARDS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px 20px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.09); }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.1s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.2s; }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+  .stat-card.c1::before { background: var(--indigo); }
+  .stat-card.c2::before { background: var(--orange); }
+  .stat-card.c3::before { background: var(--green); }
+  .stat-card.c4::before { background: var(--amber); }
+  .stat-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .stat-card.c1 .stat-icon { background: var(--indigo-light); }
+  .stat-card.c2 .stat-icon { background: var(--orange-light); }
+  .stat-card.c3 .stat-icon { background: var(--green-light); }
+  .stat-card.c4 .stat-icon { background: var(--amber-light); }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── ROW 2 ── */
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  /* Projects list */
+  .proj-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-item:last-child { border-bottom: none; }
+  .proj-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .proj-info { flex: 1; }
+  .proj-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .proj-mgr { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .proj-count {
+    font-size: 11px; font-weight: 500;
+    background: var(--bg);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── ROW 3 ── */
+  .row3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafafa; }
+
+  /* Pills */
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pill-indigo { background: var(--indigo-light); color: var(--indigo-dark); }
+  .pill-orange { background: var(--orange-light); color: var(--orange-dark); }
+  .pill-green  { background: var(--green-light);  color: var(--green-dark); }
+  .pill-amber  { background: var(--amber-light);  color: var(--amber-dark); }
+  .pill-purple { background: #ede9fe; color: #5b21b6; }
+  .pill-coral  { background: #fee2e2; color: #991b1b; }
+  .pill-teal   { background: #ccfbf1; color: #0f766e; }
+  .pill-pink   { background: #fce7f3; color: #9d174d; }
+
+  /* ── ROW 4 ── */
+  .row4 {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+  }
+
+  /* Job list */
+  .job-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .job-row:last-child { border-bottom: none; }
+  .job-name { color: var(--text); }
+  .job-rate {
+    font-weight: 500;
+    color: var(--indigo);
+    font-size: 11px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>Daily Project <span>Management</span> Dashboard</h1>
+    <p>Ch06_ConstructCo &nbsp;·&nbsp; Overview &nbsp;·&nbsp; Deadline: April 27, 2026</p>
+  </div>
+  <div class="header-right">
+    <span class="badge">&#128197; April 27, 2026</span>
+    <span class="badge">&#128202; Live Data</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STAT CARDS -->
+  <div class="stat-grid">
+    <div class="stat-card c1">
+      <div class="stat-icon">&#128193;</div>
+      <div class="stat-label">Total Projects</div>
+      <div class="stat-val">4</div>
+      <div class="stat-sub">Evergreen · Amber Wave · Rolling Tide · Starflight</div>
+    </div>
+    <div class="stat-card c2">
+      <div class="stat-icon">&#128101;</div>
+      <div class="stat-label">Total Employees</div>
+      <div class="stat-val">18</div>
+      <div class="stat-sub">Across 6 distinct job codes</div>
+    </div>
+    <div class="stat-card c3">
+      <div class="stat-icon">&#128203;</div>
+      <div class="stat-label">Total Assignments</div>
+      <div class="stat-val">21</div>
+      <div class="stat-sub">Assign #1001 – #1021</div>
+    </div>
+    <div class="stat-card c4">
+      <div class="stat-icon">&#128176;</div>
+      <div class="stat-label">Total Charges</div>
+      <div class="stat-val" style="font-size:28px;">$4,850</div>
+      <div class="stat-sub">Cumulative billing all projects</div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Projects + Hours Chart -->
+  <div class="row2">
+    <div class="panel">
+      <div class="panel-title">Projects &amp; Lead Employees</div>
+      <div class="proj-item">
+        <div class="proj-dot" style="background:var(--indigo);"></div>
+        <div class="proj-info">
+          <div class="proj-name">Proj 15 — Evergreen</div>
+          <div class="proj-mgr">Lead: Johnson, Alice · Emp #105 · DB Designer</div>
+        </div>
+        <div class="proj-count">8 assigns</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-dot" style="background:var(--orange);"></div>
+        <div class="proj-info">
+          <div class="proj-name">Proj 18 — Amber Wave</div>
+          <div class="proj-mgr">Lead: Ramoras, Anne · Emp #104 · Sys Analyst</div>
+        </div>
+        <div class="proj-count">5 assigns</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-dot" style="background:var(--green);"></div>
+        <div class="proj-info">
+          <div class="proj-name">Proj 22 — Rolling Tide</div>
+          <div class="proj-mgr">Lead: Joenbrood, Delbert · Emp #113 · App Designer</div>
+        </div>
+        <div class="proj-count">5 assigns</div>
+      </div>
+      <div class="proj-item">
+        <div class="proj-dot" style="background:var(--amber);"></div>
+        <div class="proj-info">
+          <div class="proj-name">Proj 25 — Starflight</div>
+          <div class="proj-mgr">Lead: News, John · Emp #101 · DB Designer</div>
+        </div>
+        <div class="proj-count">5 assigns</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Assignment Hours per Project</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--indigo);"></span>Evergreen</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--orange);"></span>Amber Wave</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--green);"></span>Rolling Tide</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--amber);"></span>Starflight</span>
+      </div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="hoursChart" role="img" aria-label="Bar chart showing total assignment hours per project. Evergreen 22.4h, Amber Wave 9.8h, Rolling Tide 16.8h, Starflight 17.9h.">Hours: Evergreen 22.4, Amber Wave 9.8, Rolling Tide 16.8, Starflight 17.9</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Assignment Table + Doughnut -->
+  <div class="row3">
+    <div class="panel">
+      <div class="panel-title">Assignment Detail — Employees × Projects</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Project</th><th>Employee</th><th>Job Title</th><th>Hrs</th><th>Rate/hr</th><th>Charge</th>
+            </tr>
+          </thead>
+          <tbody id="assignTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Charges by Project</div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="chargesChart" role="img" aria-label="Doughnut chart of total billing charges per project.">Charges by project.</canvas>
+      </div>
+      <div class="legend" style="margin-top:14px;justify-content:center;">
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--indigo);"></span>Evergreen $1,831</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--orange);"></span>Amber Wave $369</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--green);"></span>Rolling Tide $1,309</span>
+        <span class="leg-item"><span class="leg-swatch" style="background:var(--amber);"></span>Starflight $1,341</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Employee Roster + Job Codes -->
+  <div class="row4">
+    <div class="panel">
+      <div class="panel-title">Employee Roster &amp; Job Codes</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Emp #</th><th>Last Name</th><th>First Name</th><th>Hired</th><th>Job Code</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>101</td><td>News</td><td>John G</td><td>08-Nov-00</td><td><span class="pill pill-indigo">502 · DB Designer</span></td></tr>
+            <tr><td>102</td><td>Senior</td><td>David H</td><td>12-Jul-89</td><td><span class="pill pill-teal">501 · Sys Analyst</span></td></tr>
+            <tr><td>103</td><td>Arbough</td><td>June E</td><td>01-Dec-97</td><td><span class="pill pill-amber">503 · Elec Engineer</span></td></tr>
+            <tr><td>104</td><td>Ramoras</td><td>Anne K</td><td>15-Nov-88</td><td><span class="pill pill-teal">501 · Sys Analyst</span></td></tr>
+            <tr><td>105</td><td>Johnson</td><td>Alice K</td><td>01-Feb-94</td><td><span class="pill pill-indigo">502 · DB Designer</span></td></tr>
+            <tr><td>106</td><td>Smithfield</td><td>William</td><td>22-Jun-05</td><td><span class="pill pill-purple">500 · Programmer</span></td></tr>
+            <tr><td>107</td><td>Alonzo</td><td>Maria D</td><td>10-Oct-94</td><td><span class="pill pill-purple">500 · Programmer</span></td></tr>
+            <tr><td>108</td><td>Washington</td><td>Ralph B</td><td>22-Aug-89</td><td><span class="pill pill-teal">501 · Sys Analyst</span></td></tr>
+            <tr><td>109</td><td>Smith</td><td>Larry W</td><td>18-Jul-99</td><td><span class="pill pill-teal">501 · Sys Analyst</span></td></tr>
+            <tr><td>110</td><td>Olenko</td><td>Gerald A</td><td>11-Dec-96</td><td><span class="pill pill-green">505 · Civil Engineer</span></td></tr>
+            <tr><td>111</td><td>Wabash</td><td>Geoff B</td><td>04-Apr-89</td><td><span class="pill pill-coral">506 · Clerical Support</span></td></tr>
+            <tr><td>112</td><td>Smithson</td><td>Darlene M</td><td>23-Oct-95</td><td><span class="pill pill-orange">507 · DSS Analyst</span></td></tr>
+            <tr><td>113</td><td>Joenbrood</td><td>Delbert K</td><td>15-Nov-94</td><td><span class="pill pill-pink">508 · App Designer</span></td></tr>
+            <tr><td>114</td><td>Jones</td><td>Annelise</td><td>20-Aug-91</td><td><span class="pill pill-pink">508 · App Designer</span></td></tr>
+            <tr><td>115</td><td>Bawangi</td><td>Travis B</td><td>25-Jan-90</td><td><span class="pill pill-teal">501 · Sys Analyst</span></td></tr>
+            <tr><td>116</td><td>Pratt</td><td>Gerald L</td><td>05-Mar-95</td><td><span class="pill pill-coral">510 · Gen Support</span></td></tr>
+            <tr><td>117</td><td>Williamson</td><td>Angie H</td><td>19-Jun-94</td><td><span class="pill pill-amber">509 · Bio Technician</span></td></tr>
+            <tr><td>118</td><td>Frommer</td><td>James J</td><td>04-Jan-06</td><td><span class="pill pill-coral">510 · Gen Support</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Job Codes &amp; Billing Rates</div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-purple">500</span> &nbsp;Programmer</span><span class="job-rate">$35.75/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-teal">501</span> &nbsp;Systems Analyst</span><span class="job-rate">$96.75/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-indigo">502</span> &nbsp;Database Designer</span><span class="job-rate">$105.00/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-amber">503</span> &nbsp;Electrical Engineer</span><span class="job-rate">$84.50/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-orange">504</span> &nbsp;Mechanical Engineer</span><span class="job-rate">$67.90/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-green">505</span> &nbsp;Civil Engineer</span><span class="job-rate">$55.78/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-coral">506</span> &nbsp;Clerical Support</span><span class="job-rate">$26.87/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-orange">507</span> &nbsp;DSS Analyst</span><span class="job-rate">$45.95/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-pink">508</span> &nbsp;Applications Designer</span><span class="job-rate">$48.10/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-amber">509</span> &nbsp;Bio Technician</span><span class="job-rate">$34.55/hr</span></div>
+      <div class="job-row"><span class="job-name"><span class="pill pill-coral">510</span> &nbsp;General Support</span><span class="job-rate">$18.36/hr</span></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const assignments = [
+  {id:1001,date:'04-Mar-14',proj:15,projName:'Evergreen',emp:103,hrs:2.6,rate:84.50,charge:219.70},
+  {id:1002,date:'04-Mar-14',proj:18,projName:'Amber Wave',emp:118,hrs:1.4,rate:18.36,charge:25.70},
+  {id:1003,date:'05-Mar-14',proj:15,projName:'Evergreen',emp:101,hrs:3.6,rate:105.00,charge:378.00},
+  {id:1004,date:'05-Mar-14',proj:22,projName:'Rolling Tide',emp:113,hrs:2.5,rate:48.10,charge:120.25},
+  {id:1005,date:'05-Mar-14',proj:15,projName:'Evergreen',emp:103,hrs:1.9,rate:84.50,charge:160.55},
+  {id:1006,date:'05-Mar-14',proj:25,projName:'Starflight',emp:115,hrs:4.2,rate:96.75,charge:406.35},
+  {id:1007,date:'05-Mar-14',proj:22,projName:'Rolling Tide',emp:105,hrs:5.2,rate:105.00,charge:546.00},
+  {id:1008,date:'05-Mar-14',proj:25,projName:'Starflight',emp:101,hrs:1.7,rate:105.00,charge:178.50},
+  {id:1009,date:'05-Mar-14',proj:15,projName:'Evergreen',emp:105,hrs:2.0,rate:105.00,charge:210.00},
+  {id:1010,date:'06-Mar-14',proj:15,projName:'Evergreen',emp:102,hrs:3.8,rate:96.75,charge:367.65},
+  {id:1011,date:'06-Mar-14',proj:22,projName:'Rolling Tide',emp:104,hrs:2.6,rate:96.75,charge:251.55},
+  {id:1012,date:'06-Mar-14',proj:15,projName:'Evergreen',emp:101,hrs:2.3,rate:105.00,charge:241.50},
+  {id:1013,date:'06-Mar-14',proj:25,projName:'Starflight',emp:114,hrs:1.8,rate:48.10,charge:86.58},
+  {id:1014,date:'06-Mar-14',proj:22,projName:'Rolling Tide',emp:111,hrs:4.0,rate:26.87,charge:107.48},
+  {id:1015,date:'06-Mar-14',proj:25,projName:'Starflight',emp:114,hrs:3.4,rate:48.10,charge:163.54},
+  {id:1016,date:'06-Mar-14',proj:18,projName:'Amber Wave',emp:112,hrs:1.2,rate:45.95,charge:55.14},
+  {id:1017,date:'06-Mar-14',proj:18,projName:'Amber Wave',emp:118,hrs:2.0,rate:18.36,charge:36.72},
+  {id:1018,date:'06-Mar-14',proj:18,projName:'Amber Wave',emp:104,hrs:2.6,rate:96.75,charge:251.55},
+  {id:1019,date:'06-Mar-14',proj:15,projName:'Evergreen',emp:103,hrs:3.0,rate:84.50,charge:253.50},
+  {id:1020,date:'07-Mar-14',proj:22,projName:'Rolling Tide',emp:105,hrs:2.7,rate:105.00,charge:283.50},
+  {id:1021,date:'08-Mar-14',proj:25,projName:'Starflight',emp:108,hrs:4.2,rate:96.75,charge:406.35}
+];
+
+const empNames = {101:'News, John',102:'Senior, David',103:'Arbough, June',104:'Ramoras, Anne',105:'Johnson, Alice',108:'Washington, Ralph',111:'Wabash, Geoff',112:'Smithson, Darlene',113:'Joenbrood, Delbert',114:'Jones, Annelise',115:'Bawangi, Travis',118:'Frommer, James'};
+const jobs = {101:'DB Designer',102:'Sys Analyst',103:'Elec Engineer',104:'Sys Analyst',105:'DB Designer',108:'Sys Analyst',111:'Clerical Support',112:'DSS Analyst',113:'App Designer',114:'App Designer',115:'Sys Analyst',118:'Gen Support'};
+const pillMap = {15:'pill-indigo',18:'pill-orange',22:'pill-green',25:'pill-amber'};
+
+const tbody = document.getElementById('assignTbody');
+assignments.forEach(a => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="color:#9ca3af;">${a.id}</td>
+    <td>${a.date}</td>
+    <td><span class="pill ${pillMap[a.proj]}">${a.projName}</span></td>
+    <td>${empNames[a.emp] || a.emp}</td>
+    <td style="color:#6b7280;">${jobs[a.emp] || ''}</td>
+    <td style="font-weight:500;">${a.hrs}</td>
+    <td style="color:#6b7280;">$${a.rate.toFixed(2)}</td>
+    <td style="font-weight:600;color:#1a1a2e;">$${a.charge.toFixed(2)}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+const projHours   = {15:0,18:0,22:0,25:0};
+const projCharges = {15:0,18:0,22:0,25:0};
+assignments.forEach(a => { projHours[a.proj]+=a.hrs; projCharges[a.proj]+=a.charge; });
+
+new Chart(document.getElementById('hoursChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Evergreen','Amber Wave','Rolling Tide','Starflight'],
+    datasets: [{
+      data: [projHours[15],projHours[18],projHours[22],projHours[25]],
+      backgroundColor: ['#6366f1','#f97316','#10b981','#f59e0b'],
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y.toFixed(1)} hrs` } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#9ca3af' } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: '#9ca3af', callback: v => v + 'h' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chargesChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Evergreen','Amber Wave','Rolling Tide','Starflight'],
+    datasets: [{
+      data: [projCharges[15].toFixed(2), projCharges[18].toFixed(2), projCharges[22].toFixed(2), projCharges[25].toFixed(2)],
+      backgroundColor: ['#6366f1','#f97316','#10b981','#f59e0b'],
+      borderWidth: 3,
+      borderColor: '#ffffff',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` $${parseFloat(ctx.parsed).toFixed(2)}` } }
+    }
+  }
+});
+</script>
+</body>
+</html>
